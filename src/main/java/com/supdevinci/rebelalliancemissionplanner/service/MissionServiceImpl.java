@@ -1,8 +1,9 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
@@ -12,6 +13,7 @@ import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 import java.util.List;
 import java.util.Optional;
 
+// Règles métier, sans Spring : le bean est déclaré dans config/MissionConfig.
 public class MissionServiceImpl implements MissionService {
     private final MissionRepository missionRepository;
     private final VaisseauRepository vaisseauRepository;
@@ -36,30 +38,18 @@ public class MissionServiceImpl implements MissionService {
     }
 
     @Override
-    public void createMissionService(int id, String nom, Planete planete, Vaisseau vaisseau, List<Personnage> equipage) {
-        Vaisseau vaisseauMission = vaisseauRepository.findById(vaisseau.id()).orElseThrow(() -> new IllegalArgumentException("Le vaisseau " + vaisseau.id() + " n'existe pas"));
-        if (vaisseauMission.capacitePassagers() < equipage.size()-1){
-            throw new IllegalArgumentException("Le vaisseau " + vaisseau.id() + " n'a pas assez de place pour l'équipage");
-        }
-        if (missionRepository.getMissionByIdVaisseau(vaisseau.id()).isPresent()){
-            throw new IllegalArgumentException("Le vaisseau " + vaisseau.id() + " est déjà en mission");
-        }
-        if (planeteRepository.findById(planete.id()).isEmpty()){
-            throw new IllegalArgumentException("La planète " + planete.id() + " n'existe pas");
-        }
-        if (personnageRepository.findAll().stream().noneMatch(personnage -> personnage.id() == equipage.get(0).id())){
-            throw new IllegalArgumentException("Le personnage " + equipage.get(0).id() + " n'existe pas");
-        }
-
-        Mission missionCree = new Mission(id,  nom + id, planete.id(), vaisseau.id(), equipage.stream().map(Personnage::id).toList());
-        missionRepository.createMission(missionCree);
-
+    public Mission createMissionService(String nom, int idPlanete, int idVaisseau, List<Integer> idsEquipage) {
+        // id 0 = pas encore enregistrée ; le stockage attribue le vrai identifiant
+        Mission mission = new Mission(0, nom, idPlanete, idVaisseau, idsEquipage);
+        verifierRegles(mission);
+        return missionRepository.createMission(mission);
     }
 
     @Override
-    public void updateMissionService(int id, String nom, Planete planete, Vaisseau vaisseau, List<Personnage> equipage){
-        Mission missionModifiee = new Mission(id,  nom + id, planete.id(), vaisseau.id(), equipage.stream().map(Personnage::id).toList());
-        missionRepository.updateMission(id, missionModifiee);
+    public void updateMissionService(int idMission, String nom, int idPlanete, int idVaisseau, List<Integer> idsEquipage){
+        Mission missionModifiee = new Mission(idMission, nom, idPlanete, idVaisseau, idsEquipage);
+        verifierRegles(missionModifiee);
+        missionRepository.updateMission(idMission, missionModifiee);
     }
 
     @Override
@@ -67,4 +57,27 @@ public class MissionServiceImpl implements MissionService {
         missionRepository.deleteMission(id);
     }
 
+    private void verifierRegles(Mission mission) {
+        // R1 : tout doit exister dans le catalogue
+        planeteRepository.findById(mission.idPlanete())
+                .orElseThrow(() -> new ElementIntrouvableException("planète", mission.idPlanete()));
+        Vaisseau vaisseau = vaisseauRepository.findById(mission.idVaisseau())
+                .orElseThrow(() -> new ElementIntrouvableException("vaisseau", mission.idVaisseau()));
+        for (int idPersonnage : mission.equipage()) {
+            personnageRepository.findById(idPersonnage)
+                    .orElseThrow(() -> new ElementIntrouvableException("personnage", idPersonnage));
+        }
+
+        // R2 : capacitePassagers = places hors pilote, donc capacité + 1 personnes au plus
+        if (mission.equipage().size() > vaisseau.capacitePassagers() + 1) {
+            throw new EquipageTropNombreuxException(vaisseau, mission.equipage().size());
+        }
+
+        // R3 : le vaisseau ne doit être engagé sur aucune autre mission
+        Optional<Mission> autreMission = missionRepository.getMissionByIdVaisseau(vaisseau.id())
+                .filter(enCours -> enCours.id() != mission.id());
+        if (autreMission.isPresent()) {
+            throw new VaisseauDejaEngageException(vaisseau, autreMission.get());
+        }
+    }
 }
