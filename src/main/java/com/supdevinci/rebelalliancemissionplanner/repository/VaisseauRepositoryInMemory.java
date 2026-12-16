@@ -14,10 +14,10 @@ import org.springframework.stereotype.Repository;
 public class VaisseauRepositoryInMemory implements VaisseauRepository {
 
     private static final List<Vaisseau> VAISSEAUX = List.of(
-            new Vaisseau(10, "Millennium Falcon", 6),
-            new Vaisseau(12, "X-wing", 0),
-            new Vaisseau(17, "Rebel transport", 90),
-            new Vaisseau(9, "Death Star", 843342));
+            new Vaisseau(10, "Millennium Falcon", 6, false),
+            new Vaisseau(12, "X-wing", 0, false),
+            new Vaisseau(17, "Rebel transport", 90, false),
+            new Vaisseau(9, "Death Star", 843342, false));
 
     @Override
     public List<Vaisseau> findAll() {
