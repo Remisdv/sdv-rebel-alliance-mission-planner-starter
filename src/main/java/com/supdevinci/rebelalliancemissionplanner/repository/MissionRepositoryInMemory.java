@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
-// shortcut: pas thread-safe, à synchroniser quand l'API REST (jour 2) recevra des requêtes en parallèle.
 @Repository
 public class MissionRepositoryInMemory implements MissionRepository {
     private final List<Mission> missions = new ArrayList<>();

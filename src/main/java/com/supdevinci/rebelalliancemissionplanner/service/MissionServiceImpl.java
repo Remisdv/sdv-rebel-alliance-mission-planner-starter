@@ -13,7 +13,6 @@ import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 import java.util.List;
 import java.util.Optional;
 
-// Règles métier, sans Spring : le bean est déclaré dans config/MissionConfig.
 public class MissionServiceImpl implements MissionService {
     private final MissionRepository missionRepository;
     private final VaisseauRepository vaisseauRepository;
@@ -58,7 +57,6 @@ public class MissionServiceImpl implements MissionService {
     }
 
     private void verifierRegles(Mission mission) {
-        // R1 : tout doit exister dans le catalogue
         planeteRepository.findById(mission.idPlanete())
                 .orElseThrow(() -> new ElementIntrouvableException("planète", mission.idPlanete()));
         Vaisseau vaisseau = vaisseauRepository.findById(mission.idVaisseau())
@@ -68,12 +66,10 @@ public class MissionServiceImpl implements MissionService {
                     .orElseThrow(() -> new ElementIntrouvableException("personnage", idPersonnage));
         }
 
-        // R2 : capacitePassagers = places hors pilote, donc capacité + 1 personnes au plus
         if (mission.equipage().size() > vaisseau.capacitePassagers() + 1) {
             throw new EquipageTropNombreuxException(vaisseau, mission.equipage().size());
         }
 
-        // R3 : le vaisseau ne doit être engagé sur aucune autre mission
         Optional<Mission> autreMission = missionRepository.getMissionByIdVaisseau(vaisseau.id())
                 .filter(enCours -> enCours.id() != mission.id());
         if (autreMission.isPresent()) {

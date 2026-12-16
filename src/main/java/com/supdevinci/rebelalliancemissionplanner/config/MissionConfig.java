@@ -9,7 +9,6 @@ import com.supdevinci.rebelalliancemissionplanner.service.MissionServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-// Le câblage Spring vit ici : le service métier, lui, ne dépend pas de Spring.
 @Configuration
 public class MissionConfig {
 

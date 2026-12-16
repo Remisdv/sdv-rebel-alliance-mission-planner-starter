@@ -2,7 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.model;
 
 import java.util.List;
 
-// equipage = identifiants des personnages. Une Mission invalide ne peut pas être construite.
+
 public record Mission (int id, String nom, int idPlanete, int idVaisseau, List<Integer> equipage){
     public Mission {
         if (nom == null || nom.isBlank()){

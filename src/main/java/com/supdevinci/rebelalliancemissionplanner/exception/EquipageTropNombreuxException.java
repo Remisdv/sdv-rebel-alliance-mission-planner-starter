@@ -2,7 +2,6 @@ package com.supdevinci.rebelalliancemissionplanner.exception;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
-// R2 : l'équipage dépasse un pilote + les places passagers.
 public class EquipageTropNombreuxException extends MissionPlannerException {
 
     public EquipageTropNombreuxException(Vaisseau vaisseau, int tailleEquipage) {

@@ -11,7 +11,6 @@ public interface MissionRepository {
     Optional<Mission> getMissionById(int id);
     Optional<Mission> getMissionByIdVaisseau(int id);
 
-    // Le stockage attribue l'identifiant : l'id reçu est ignoré, la mission enregistrée est renvoyée.
     Mission createMission(Mission mission);
     void updateMission(int idMission, Mission missionModifiee);
 
