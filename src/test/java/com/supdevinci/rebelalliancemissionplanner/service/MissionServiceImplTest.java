@@ -3,6 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauSansPiloteException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
@@ -16,10 +17,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-// Test unitaire : pas de Spring, le service est construit à la main avec les implémentations en mémoire.
 class MissionServiceImplTest {
 
-    // Identifiants du catalogue en dur
     private static final int TATOOINE = 1, YAVIN = 3;
     private static final int FALCON = 10, XWING = 12;          // capacités : 6 et 0 passagers
     private static final int LUKE = 1, LEIA = 5, BIGGS = 9, CHEWIE = 13, HAN = 14, WEDGE = 18, PORKINS = 19, LANDO = 25;
@@ -125,5 +124,12 @@ class MissionServiceImplTest {
     void lesErreursMetierPartagentUnAncetreCommun() {
         assertThatThrownBy(() -> service.createMissionService("Reco", 999, FALCON, List.of(HAN)))
                 .isInstanceOf(com.supdevinci.rebelalliancemissionplanner.exception.MissionPlannerException.class);
+    }
+
+    @Test
+    void r4LaMissionNecontientPasDePilotePourLeVaisseau() {
+        assertThatThrownBy(() -> service.createMissionService("Reco", TATOOINE, FALCON, List.of(LUKE)))
+                .isInstanceOf(VaisseauSansPiloteException.class)
+                .hasMessageContaining("Millennium Falcon").hasMessageContaining("13, 14, 25, 31");
     }
 }

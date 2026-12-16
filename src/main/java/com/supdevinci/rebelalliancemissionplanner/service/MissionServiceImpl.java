@@ -3,6 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauSansPiloteException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
@@ -38,7 +39,6 @@ public class MissionServiceImpl implements MissionService {
 
     @Override
     public Mission createMissionService(String nom, int idPlanete, int idVaisseau, List<Integer> idsEquipage) {
-        // id 0 = pas encore enregistrée ; le stockage attribue le vrai identifiant
         Mission mission = new Mission(0, nom, idPlanete, idVaisseau, idsEquipage);
         verifierRegles(mission);
         return missionRepository.createMission(mission);
@@ -74,6 +74,10 @@ public class MissionServiceImpl implements MissionService {
                 .filter(enCours -> enCours.id() != mission.id());
         if (autreMission.isPresent()) {
             throw new VaisseauDejaEngageException(vaisseau, autreMission.get());
+        }
+
+        if (!vaisseau.pilotes().isEmpty() && vaisseau.pilotes().stream().noneMatch(mission.equipage()::contains)){
+            throw new VaisseauSansPiloteException(vaisseau);
         }
     }
 }
