@@ -1,58 +1,61 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import java.util.List;
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionRequest;
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
+import java.util.List;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
-import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
-
-@Controller
+@RestController
+@RequestMapping("/missions")
 public class MissionController {
+
     private final MissionService missionService;
 
     public MissionController(MissionService missionService) {
         this.missionService = missionService;
     }
 
-    @GetMapping("/missions")
+    @GetMapping
     public List<Mission> listMissions() {
-
         return missionService.getMissions();
     }
 
-    @GetMapping("/missions/{id}")
-    public String getMission(Model model) {
-        return "mission";
+    @GetMapping("/{id}")
+    public Mission getMission(@PathVariable int id) {
+        return missionService.getMission(id)
+                .orElseThrow(() -> new ElementIntrouvableException("mission", id));
     }
 
-    @PostMapping("/missions")
-    public String postMethodName(@RequestBody String entity) {
-        // TODO: process POST request
-
-        return entity;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Mission postMission(@RequestBody MissionRequest request) {
+        return missionService.createMissionService(request.nom(), request.idPlanete(), request.idVaisseau(),
+                request.equipage());
     }
 
-    @PatchMapping("/missions/{id}")
-    public String patchMission(@RequestBody String entity) {
-        // TODO: process PATCH request
-
-        return entity;
+    @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public Mission patchMission(@PathVariable int id, @RequestBody MissionRequest request) {
+        missionService.updateMissionService(id, request.nom(), request.idPlanete(), request.idVaisseau(),
+                request.equipage());
+        return getMission(id);
     }
 
-    @DeleteMapping("/missions/{id}")
-    public String deleteMission(@RequestBody String entity) {
-        // TODO: process DELETE request
-
-        return entity;
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMission(@PathVariable int id) {
+        missionService.deleteMissionService(id);
     }
-
 }
