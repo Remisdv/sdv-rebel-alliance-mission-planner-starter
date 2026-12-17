@@ -56,4 +56,10 @@ public class MissionController {
     public void deleteMission(@PathVariable int id) {
         missionService.deleteMissionService(id);
     }
+
+    @PatchMapping("/{id}/statut")
+    @ResponseStatus(HttpStatus.OK)
+    public void patchStatutMission(@PathVariable int id) {
+        missionService.toggleMission(id);
+    }
 }

@@ -14,4 +14,5 @@ public interface MissionService {
     MissionDto updateMissionService(int id, MissionDto missionDto);
 
     void deleteMissionService(int id);
+    void toggleMission(int id);
 }

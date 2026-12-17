@@ -15,4 +15,5 @@ public interface MissionRepository {
     void updateMission(Mission missionModifiee);
 
     void deleteMission(int id);
+    void toggleMissionStatut(int id);
 }
