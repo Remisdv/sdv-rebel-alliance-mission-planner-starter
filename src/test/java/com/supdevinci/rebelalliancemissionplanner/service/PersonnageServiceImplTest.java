@@ -1,6 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,13 +20,13 @@ class PersonnageServiceImplTest {
     void listeTousLesPersonnagesDuCatalogue() {
         assertThat(service.getPersonnages())
                 .hasSize(9)
-                .extracting(Personnage::nom)
+                .extracting(PersonnageDto::nom)
                 .contains("Luke Skywalker", "Han Solo", "Chewbacca");
     }
 
     @Test
     void retrouveUnPersonnageParSonId() {
-        assertThat(service.getPersonnage(14)).contains(new Personnage(14, "Han Solo"));
+        assertThat(service.getPersonnage(14)).contains(new PersonnageDto(14, "Han Solo"));
     }
 
     @Test

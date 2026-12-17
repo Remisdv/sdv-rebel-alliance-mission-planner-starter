@@ -1,6 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDto;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepositoryInMemory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ class VaisseauServiceImplTest {
     @Test
     void listeTousLesVaisseauxDuCatalogue() {
         assertThat(service.getVaisseaux())
-                .extracting(Vaisseau::nom)
+                .extracting(VaisseauDto::nom)
                 .containsExactlyInAnyOrder("Millennium Falcon", "X-wing", "Rebel transport", "Death Star");
     }
 
