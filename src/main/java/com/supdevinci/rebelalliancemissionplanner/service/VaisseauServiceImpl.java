@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 
@@ -14,12 +15,12 @@ public class VaisseauServiceImpl implements VaisseauService {
     }
 
     @Override
-    public List<Vaisseau> getVaisseaux() {
-        return vaisseauRepository.findAll();
+    public List<VaisseauDto> getVaisseaux() {
+        return vaisseauRepository.findAll().stream().map(VaisseauDto::from).toList();
     }
 
     @Override
-    public Optional<Vaisseau> getVaisseau(int id) {
-        return vaisseauRepository.findById(id);
+    public Optional<VaisseauDto> getVaisseau(int id) {
+        return vaisseauRepository.findById(id).map(VaisseauDto::from);
     }
 }

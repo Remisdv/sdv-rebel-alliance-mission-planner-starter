@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.VaisseauService;
@@ -24,13 +25,13 @@ public class VaisseauController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<Vaisseau> listVaisseaux() {
+    public List<VaisseauDto> listVaisseaux() {
         return vaisseauService.getVaisseaux();
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Vaisseau getVaisseau(@PathVariable int id) {
+    public VaisseauDto getVaisseau(@PathVariable int id) {
         return vaisseauService.getVaisseau(id)
                 .orElseThrow(() -> new ElementIntrouvableException("vaisseau", id));
     }

@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 
@@ -14,12 +15,12 @@ public class PlaneteServiceImpl implements PlaneteService {
     }
 
     @Override
-    public List<Planete> getPlanetes() {
-        return planeteRepository.findAll();
+    public List<PlaneteDto> getPlanetes() {
+        return planeteRepository.findAll().stream().map(PlaneteDto::from).toList();
     }
 
     @Override
-    public Optional<Planete> getPlanete(int id) {
-        return planeteRepository.findById(id);
+    public Optional<PlaneteDto> getPlanete(int id) {
+        return planeteRepository.findById(id).map(PlaneteDto::from);
     }
 }

@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.service.PlaneteService;
@@ -14,23 +15,23 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/planetes")
-public class PlanetteController {
+public class PlaneteController {
 
     private final PlaneteService planeteService;
 
-    public PlanetteController(PlaneteService planeteService) {
+    public PlaneteController(PlaneteService planeteService) {
         this.planeteService = planeteService;
     }
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<Planete> listPlanetes() {
+    public List<PlaneteDto> listPlanetes() {
         return planeteService.getPlanetes();
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Planete getPlanete(@PathVariable int id) {
+    public PlaneteDto getPlanete(@PathVariable int id) {
         return planeteService.getPlanete(id)
                 .orElseThrow(() -> new ElementIntrouvableException("planète", id));
     }

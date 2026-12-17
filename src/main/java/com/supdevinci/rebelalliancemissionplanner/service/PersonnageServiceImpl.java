@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 
@@ -14,12 +15,12 @@ public class PersonnageServiceImpl implements PersonnageService {
     }
 
     @Override
-    public List<Personnage> getPersonnages() {
-        return personnageRepository.findAll();
+    public List<PersonnageDto> getPersonnages() {
+        return personnageRepository.findAll().stream().map(PersonnageDto::from).toList();
     }
 
     @Override
-    public Optional<Personnage> getPersonnage(int id) {
-        return personnageRepository.findById(id);
+    public Optional<PersonnageDto> getPersonnage(int id) {
+        return personnageRepository.findById(id).map(PersonnageDto::from);
     }
 }

@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.service.PersonnageService;
@@ -24,13 +25,13 @@ public class PersonnageController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<Personnage> listPersonnages() {
+    public List<PersonnageDto> listPersonnages() {
         return personnageService.getPersonnages();
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Personnage getPersonnage(@PathVariable int id) {
+    public PersonnageDto getPersonnage(@PathVariable int id) {
         return personnageService.getPersonnage(id)
                 .orElseThrow(() -> new ElementIntrouvableException("personnage", id));
     }
