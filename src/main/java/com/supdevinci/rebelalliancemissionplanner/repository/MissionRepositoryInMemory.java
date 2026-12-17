@@ -34,11 +34,11 @@ public class MissionRepositoryInMemory implements MissionRepository {
     }
 
     @Override
-    public void updateMission(int idMission, Mission missionModifiee){
-        if (getMissionById(idMission).isEmpty()){
-            throw new ElementIntrouvableException("mission", idMission);
+    public void updateMission(Mission missionModifiee){
+        if (getMissionById(missionModifiee.id()).isEmpty()){
+            throw new ElementIntrouvableException("mission", missionModifiee.id());
         }
-        missions.replaceAll(mission -> mission.id() == idMission ? missionModifiee : mission);
+        missions.replaceAll(mission -> mission.id() == missionModifiee.id() ? missionModifiee : mission);
     }
 
     @Override

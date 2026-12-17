@@ -4,7 +4,7 @@ import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableEx
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauSansPiloteException;
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
@@ -33,7 +33,7 @@ class MissionServiceImplTest {
 
     @Test
     void uneMissionValideEstCreeeRetrouveeEtListee() {
-        Mission creee = service.createMissionService("Sauvetage", TATOOINE, FALCON, List.of(HAN, LEIA));
+        MissionDto creee = creer("Sauvetage", TATOOINE, FALCON, List.of(HAN, LEIA));
 
         assertThat(creee.id()).isPositive();
         assertThat(service.getMission(creee.id())).contains(creee);
@@ -42,8 +42,8 @@ class MissionServiceImplTest {
 
     @Test
     void chaqueMissionRecoitSonPropreIdentifiant() {
-        Mission a = service.createMissionService("A", TATOOINE, FALCON, List.of(HAN));
-        Mission b = service.createMissionService("B", YAVIN, XWING, List.of(LUKE));
+        MissionDto a = creer("A", TATOOINE, FALCON, List.of(HAN));
+        MissionDto b = creer("B", YAVIN, XWING, List.of(LUKE));
 
         assertThat(a.id()).isNotEqualTo(b.id());
     }
@@ -52,21 +52,21 @@ class MissionServiceImplTest {
 
     @Test
     void r1RefuseUnePlaneteInconnue() {
-        assertThatThrownBy(() -> service.createMissionService("Reco", 999, FALCON, List.of(HAN)))
+        assertThatThrownBy(() -> creer("Reco", 999, FALCON, List.of(HAN)))
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("planète").hasMessageContaining("999");
     }
 
     @Test
     void r1RefuseUnVaisseauInconnu() {
-        assertThatThrownBy(() -> service.createMissionService("Reco", TATOOINE, 999, List.of(HAN)))
+        assertThatThrownBy(() -> creer("Reco", TATOOINE, 999, List.of(HAN)))
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("vaisseau").hasMessageContaining("999");
     }
 
     @Test
     void r1RefuseUnMembreDEquipageInconnuMemeSIlNEstPasLePremier() {
-        assertThatThrownBy(() -> service.createMissionService("Reco", TATOOINE, FALCON, List.of(HAN, 999)))
+        assertThatThrownBy(() -> creer("Reco", TATOOINE, FALCON, List.of(HAN, 999)))
                 .isInstanceOf(ElementIntrouvableException.class)
                 .hasMessageContaining("personnage").hasMessageContaining("999");
         assertThat(service.getMissions()).isEmpty();
@@ -78,14 +78,14 @@ class MissionServiceImplTest {
     void r2AccepteUnEquipageDeCapacitePlusUn() {
         List<Integer> sept = List.of(HAN, CHEWIE, LEIA, LUKE, LANDO, WEDGE, BIGGS);
 
-        assertThat(service.createMissionService("Plein", TATOOINE, FALCON, sept).equipage()).hasSize(7);
+        assertThat(creer("Plein", TATOOINE, FALCON, sept).equipage()).hasSize(7);
     }
 
     @Test
     void r2RefuseUnEquipageDeCapacitePlusDeux() {
         List<Integer> huit = List.of(HAN, CHEWIE, LEIA, LUKE, LANDO, WEDGE, BIGGS, PORKINS);
 
-        assertThatThrownBy(() -> service.createMissionService("Surcharge", TATOOINE, FALCON, huit))
+        assertThatThrownBy(() -> creer("Surcharge", TATOOINE, FALCON, huit))
                 .isInstanceOf(EquipageTropNombreuxException.class)
                 .hasMessageContaining("Millennium Falcon").hasMessageContaining("8");
         assertThat(service.getMissions()).isEmpty();
@@ -93,9 +93,9 @@ class MissionServiceImplTest {
 
     @Test
     void r2LeXWingNAccepteQueSonPilote() {
-        service.createMissionService("Solo", TATOOINE, XWING, List.of(LUKE));
+        creer("Solo", TATOOINE, XWING, List.of(LUKE));
 
-        assertThatThrownBy(() -> service.createMissionService("Duo", TATOOINE, XWING, List.of(WEDGE, BIGGS)))
+        assertThatThrownBy(() -> creer("Duo", TATOOINE, XWING, List.of(WEDGE, BIGGS)))
                 .isInstanceOf(EquipageTropNombreuxException.class);
     }
 
@@ -103,9 +103,9 @@ class MissionServiceImplTest {
 
     @Test
     void r3RefuseUnVaisseauDejaEngage() {
-        Mission premiere = service.createMissionService("Première", TATOOINE, FALCON, List.of(HAN));
+        MissionDto premiere = creer("Première", TATOOINE, FALCON, List.of(HAN));
 
-        assertThatThrownBy(() -> service.createMissionService("Seconde", YAVIN, FALCON, List.of(LANDO)))
+        assertThatThrownBy(() -> creer("Seconde", YAVIN, FALCON, List.of(LANDO)))
                 .isInstanceOf(VaisseauDejaEngageException.class)
                 .hasMessageContaining("Millennium Falcon").hasMessageContaining(String.valueOf(premiere.id()));
         assertThat(service.getMissions()).containsExactly(premiere);
@@ -113,23 +113,27 @@ class MissionServiceImplTest {
 
     @Test
     void r3ModifierUneMissionNeLaBloquePasSurSonPropreVaisseau() {
-        Mission mission = service.createMissionService("Avant", TATOOINE, FALCON, List.of(HAN));
+        MissionDto mission = creer("Avant", TATOOINE, FALCON, List.of(HAN));
 
-        service.updateMissionService(mission.id(), "Après", YAVIN, FALCON, List.of(HAN, CHEWIE));
+        service.updateMissionService(mission.id(), new MissionDto(0, "Après", YAVIN, FALCON, List.of(HAN, CHEWIE)));
 
-        assertThat(service.getMission(mission.id())).get().extracting(Mission::nom).isEqualTo("Après");
+        assertThat(service.getMission(mission.id())).get().extracting(MissionDto::nom).isEqualTo("Après");
     }
 
     @Test
     void lesErreursMetierPartagentUnAncetreCommun() {
-        assertThatThrownBy(() -> service.createMissionService("Reco", 999, FALCON, List.of(HAN)))
+        assertThatThrownBy(() -> creer("Reco", 999, FALCON, List.of(HAN)))
                 .isInstanceOf(com.supdevinci.rebelalliancemissionplanner.exception.MissionPlannerException.class);
     }
 
     @Test
     void r4LaMissionNecontientPasDePilotePourLeVaisseau() {
-        assertThatThrownBy(() -> service.createMissionService("Reco", TATOOINE, FALCON, List.of(LUKE)))
+        assertThatThrownBy(() -> creer("Reco", TATOOINE, FALCON, List.of(LUKE)))
                 .isInstanceOf(VaisseauSansPiloteException.class)
                 .hasMessageContaining("Millennium Falcon").hasMessageContaining("13, 14, 25, 31");
+    }
+
+    private MissionDto creer(String nom, int idPlanete, int idVaisseau, List<Integer> equipage) {
+        return service.createMissionService(new MissionDto(0, nom, idPlanete, idVaisseau, equipage));
     }
 }

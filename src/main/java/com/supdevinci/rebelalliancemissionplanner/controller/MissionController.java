@@ -1,8 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.dto.MissionRequest;
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,30 +28,27 @@ public class MissionController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<Mission> listMissions() {
+    public List<MissionDto> listMissions() {
         return missionService.getMissions();
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Mission getMission(@PathVariable int id) {
+    public MissionDto getMission(@PathVariable int id) {
         return missionService.getMission(id)
                 .orElseThrow(() -> new ElementIntrouvableException("mission", id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Mission postMission(@RequestBody MissionRequest request) {
-        return missionService.createMissionService(request.nom(), request.idPlanete(), request.idVaisseau(),
-                request.equipage());
+    public MissionDto postMission(@RequestBody MissionDto missionDto) {
+        return missionService.createMissionService(missionDto);
     }
 
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Mission patchMission(@PathVariable int id, @RequestBody MissionRequest request) {
-        missionService.updateMissionService(id, request.nom(), request.idPlanete(), request.idVaisseau(),
-                request.equipage());
-        return getMission(id);
+    public MissionDto patchMission(@PathVariable int id, @RequestBody MissionDto missionDto) {
+        return missionService.updateMissionService(id, missionDto);
     }
 
     @DeleteMapping("/{id}")

@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
@@ -28,27 +29,30 @@ public class MissionServiceImpl implements MissionService {
     }
 
     @Override
-    public List<Mission> getMissions() {
-        return missionRepository.getMissions();
+    public List<MissionDto> getMissions() {
+        return missionRepository.getMissions().stream()
+                .map(MissionDto::from)
+                .toList();
     }
 
     @Override
-    public Optional<Mission> getMission(int id){
-        return missionRepository.getMissionById(id);
+    public Optional<MissionDto> getMission(int id){
+        return missionRepository.getMissionById(id).map(MissionDto::from);
     }
 
     @Override
-    public Mission createMissionService(String nom, int idPlanete, int idVaisseau, List<Integer> idsEquipage) {
-        Mission mission = new Mission(0, nom, idPlanete, idVaisseau, idsEquipage);
+    public MissionDto createMissionService(MissionDto missionDto) {
+        Mission mission = new Mission(0, missionDto.nom(), missionDto.idPlanete(), missionDto.idVaisseau(), missionDto.equipage());
         verifierRegles(mission);
-        return missionRepository.createMission(mission);
+        return MissionDto.from(missionRepository.createMission(mission));
     }
 
     @Override
-    public void updateMissionService(int idMission, String nom, int idPlanete, int idVaisseau, List<Integer> idsEquipage){
-        Mission missionModifiee = new Mission(idMission, nom, idPlanete, idVaisseau, idsEquipage);
+    public MissionDto updateMissionService(int id, MissionDto missionDto){
+        Mission missionModifiee = new Mission(id, missionDto.nom(), missionDto.idPlanete(), missionDto.idVaisseau(), missionDto.equipage());
         verifierRegles(missionModifiee);
-        missionRepository.updateMission(idMission, missionModifiee);
+        missionRepository.updateMission(missionModifiee);
+        return MissionDto.from(missionModifiee);
     }
 
     @Override

@@ -3,7 +3,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepositoryInMemory;
@@ -26,25 +26,29 @@ class ScenarioMissionTest {
 
     static void jouer(MissionService etatMajor) {
         // Han, Chewie et Leia partent pour Yavin IV à bord du Millennium Falcon.
-        Mission evacuation = etatMajor.createMissionService("Évacuation de Yavin", 3, 10, List.of(14, 13, 5));
+        MissionDto evacuation = creer(etatMajor, "Évacuation de Yavin", 3, 10, List.of(14, 13, 5));
 
         // Wedge veut emmener Biggs en X-wing : pas de place passager, refusé (R2).
-        assertThatThrownBy(() -> etatMajor.createMissionService("Patrouille", 1, 12, List.of(18, 9)))
+        assertThatThrownBy(() -> creer(etatMajor, "Patrouille", 1, 12, List.of(18, 9)))
                 .isInstanceOf(EquipageTropNombreuxException.class);
 
         // Luke décolle seul en X-wing vers Tatooine.
-        Mission retour = etatMajor.createMissionService("Retour à Tatooine", 1, 12, List.of(1));
+        MissionDto retour = creer(etatMajor, "Retour à Tatooine", 1, 12, List.of(1));
 
         // Lando réclame le Falcon, déjà parti pour Yavin : refusé (R3).
-        assertThatThrownBy(() -> etatMajor.createMissionService("Bespin", 1, 10, List.of(25)))
+        assertThatThrownBy(() -> creer(etatMajor, "Bespin", 1, 10, List.of(25)))
                 .isInstanceOf(VaisseauDejaEngageException.class);
 
         // Une planète absente du catalogue : refusé (R1).
-        assertThatThrownBy(() -> etatMajor.createMissionService("Inconnue", 999, 17, List.of(31)))
+        assertThatThrownBy(() -> creer(etatMajor, "Inconnue", 999, 17, List.of(31)))
                 .isInstanceOf(ElementIntrouvableException.class);
 
         // L'état-major retrouve et liste les missions : seules les deux valides existent.
         assertThat(etatMajor.getMission(evacuation.id())).contains(evacuation);
         assertThat(etatMajor.getMissions()).containsExactly(evacuation, retour);
+    }
+
+    private static MissionDto creer(MissionService etatMajor, String nom, int idPlanete, int idVaisseau, List<Integer> equipage) {
+        return etatMajor.createMissionService(new MissionDto(0, nom, idPlanete, idVaisseau, equipage));
     }
 }

@@ -12,7 +12,7 @@ public interface MissionRepository {
     Optional<Mission> getMissionByIdVaisseau(int id);
 
     Mission createMission(Mission mission);
-    void updateMission(int idMission, Mission missionModifiee);
+    void updateMission(Mission missionModifiee);
 
     void deleteMission(int id);
 }
