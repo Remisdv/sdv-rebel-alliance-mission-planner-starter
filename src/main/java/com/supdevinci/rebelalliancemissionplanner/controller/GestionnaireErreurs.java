@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionPlannerException;
+import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsPlanifieesException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -19,8 +20,8 @@ public class GestionnaireErreurs {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    @ExceptionHandler(VaisseauDejaEngageException.class)
-    public ProblemDetail conflit(VaisseauDejaEngageException e) {
+    @ExceptionHandler({VaisseauDejaEngageException.class, TropDeMissionsPlanifieesException.class})
+    public ProblemDetail conflit(MissionPlannerException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 

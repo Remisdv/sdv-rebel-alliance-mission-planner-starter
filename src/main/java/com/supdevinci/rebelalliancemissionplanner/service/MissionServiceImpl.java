@@ -95,7 +95,7 @@ public class MissionServiceImpl implements MissionService {
                 .filter(m -> m.getStatut() != StatutMission.TERMINEE)
                 .filter(m -> m.getId() != mission.getId())
                 .count() >= 4) {
-            throw new TropDeMissionsPlanifieesException("On ne peut pas planifiées plus de 4 missions en même temps");
+            throw new TropDeMissionsPlanifieesException("On ne peut pas planifier plus de 4 missions en même temps");
         }
 
         if (mission.getEquipage().size() > vaisseau.capacitePassagers() + 1) {
