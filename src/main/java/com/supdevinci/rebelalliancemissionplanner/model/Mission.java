@@ -13,14 +13,13 @@ public class Mission {
     private int idPlanete;
     private int idVaisseau;
     private List<Integer> equipage;
-    private Enum<StatutMission> statut;
+    private StatutMission statut;
 
     public Mission(int id, String nom, int idPlanete, int idVaisseau, List<Integer> equipage) {
         this.id = id;
         this.nom = nom;
         this.idPlanete = idPlanete;
         this.idVaisseau = idVaisseau;
-        this.equipage = equipage;
         this.statut = StatutMission.PLANIFIEE;
 
         if (nom == null || nom.isBlank()){
@@ -29,5 +28,6 @@ public class Mission {
         if (equipage == null || equipage.isEmpty()){
             throw new IllegalArgumentException("L'équipage de la mission « " + nom + " » ne peut pas être vide");
         }
+        this.equipage = List.copyOf(equipage);
     }
 }

@@ -29,6 +29,6 @@ class MissionTest {
 
         equipage.add(13);
 
-        assertThat(mission.equipage()).containsExactly(14);
+        assertThat(mission.getEquipage()).containsExactly(14);
     }
 }

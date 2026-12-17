@@ -7,6 +7,6 @@ public class VaisseauDejaEngageException extends MissionPlannerException {
 
     public VaisseauDejaEngageException(Vaisseau vaisseau, Mission missionEnCours) {
         super("Le vaisseau " + vaisseau.nom() + " (" + vaisseau.id() + ") est déjà engagé sur la mission "
-                + missionEnCours.id() + " « " + missionEnCours.nom() + " »");
+                + missionEnCours.getId() + " « " + missionEnCours.getNom() + " »");
     }
 }

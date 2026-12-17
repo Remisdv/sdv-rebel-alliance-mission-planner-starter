@@ -1,6 +1,5 @@
 package com.supdevinci.rebelalliancemissionplanner.dto;
 
-import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
 import java.util.List;

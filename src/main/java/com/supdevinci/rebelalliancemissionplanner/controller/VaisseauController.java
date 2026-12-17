@@ -2,7 +2,6 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.service.VaisseauService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;

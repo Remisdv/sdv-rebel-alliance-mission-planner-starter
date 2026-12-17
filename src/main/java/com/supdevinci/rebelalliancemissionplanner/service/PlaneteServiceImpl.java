@@ -1,7 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDto;
-import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 
 import java.util.List;

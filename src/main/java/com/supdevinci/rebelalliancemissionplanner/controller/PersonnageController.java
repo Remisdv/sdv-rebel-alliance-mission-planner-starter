@@ -2,7 +2,6 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.service.PersonnageService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;

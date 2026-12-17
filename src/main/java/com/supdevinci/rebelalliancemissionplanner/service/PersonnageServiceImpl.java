@@ -1,7 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
-import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 
 import java.util.List;
