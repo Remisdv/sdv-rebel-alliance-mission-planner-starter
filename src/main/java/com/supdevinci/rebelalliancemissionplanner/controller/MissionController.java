@@ -28,11 +28,13 @@ public class MissionController {
     }
 
     @GetMapping
+    @ResponseStatus(HttpStatus.OK)
     public List<Mission> listMissions() {
         return missionService.getMissions();
     }
 
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public Mission getMission(@PathVariable int id) {
         return missionService.getMission(id)
                 .orElseThrow(() -> new ElementIntrouvableException("mission", id));
