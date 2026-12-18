@@ -70,3 +70,15 @@ On l'a réglé avec `@DirtiesContext` :
 
 Recréer le contexte coûte un peu de temps (moins d'une seconde ici). Une autre solution serait de vider le repository dans un `@BeforeEach`, mais il faudrait ajouter une méthode juste pour les tests.
 
+
+## Vaisseaux SWAPI qui ne rentrent pas dans notre modèle
+
+Toute la conversion se fait dans `VaisseauMapper`, qui transforme un `VaisseauApiDto` (la réponse de SWAPI) en `Vaisseau`. C'est le seul endroit où on traite les bizarreries de SWAPI, le reste de l'application ne les voit jamais.
+
+La capacité, c'est `crew` + `passengers`. SWAPI renvoie ces valeurs sous forme de texte, et pas toujours propres. Pour `"1,000"`, on enlève la virgule. Pour un intervalle comme `"30-165"`, on garde la borne haute, puisque c'est ce que le vaisseau peut porter au maximum.
+
+Pour tout ce qu'on n'arrive pas à lire (`"unknown"`, `"n/a"`, un décimal, une valeur vide ou trop grande), on compte 0. Le vaisseau reste dans le catalogue, mais avec R2 seul un pilote peut monter dedans. On a préféré sous-estimer la capacité : si on l'inventait trop grande, on pourrait accepter un équipage que le vaisseau ne peut pas emmener. Si la somme des deux dépasse la taille d'un `int`, on la bloque au maximum, sinon on se retrouverait avec une capacité négative et le constructeur de `Vaisseau` planterait.
+
+Un vaisseau sans nom, on l'enlève du catalogue : on ne peut pas le montrer à l'utilisateur, et il ferait planter le constructeur. Les ids sont calculés avant de le retirer, donc les autres vaisseaux gardent le même. Une page SWAPI sans `results` est simplement ignorée.
+
+Comme ça, un vaisseau avec des données bizarres ne fait jamais tomber tout le catalogue. Ces cas sont testés dans `VaisseauMapperTest`.

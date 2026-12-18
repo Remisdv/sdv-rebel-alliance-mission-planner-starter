@@ -40,7 +40,9 @@ public class VaisseauRepositoryInAPI implements VaisseauRepository {
             List<VaisseauApiDto> tous = new ArrayList<>();
             VaisseauxApiDto page = client.get().uri("/starships/").retrieve().body(VaisseauxApiDto.class);
             while (page != null) {
-                tous.addAll(page.results());
+                if (page.results() != null) {
+                    tous.addAll(page.results());
+                }
                 if (page.next() == null) {
                     break;
                 }
