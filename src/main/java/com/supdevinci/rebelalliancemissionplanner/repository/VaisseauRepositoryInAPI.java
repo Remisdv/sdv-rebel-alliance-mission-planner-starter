@@ -1,44 +1,58 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant.VaisseauApiDto;
 import com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant.VaisseauxApiDto;
+import com.supdevinci.rebelalliancemissionplanner.mapper.VaisseauMapper;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 @Primary
-public class VaisseauRepositoryInAPI {
-    private static final List<Vaisseau> VAISSEAUX = fetchVaisseauxFromApi();
-    private final JsonMapper mapper;
+public class VaisseauRepositoryInAPI implements VaisseauRepository {
 
-    public VaisseauRepositoryInAPI (JsonMapper mapper) {
-        this.mapper = mapper;
+    private static final String BASE_URL = "https://swapi.dev/api";
+
+    private final RestClient client;
+
+    public VaisseauRepositoryInAPI(RestClient.Builder builder) {
+        this.client = builder.baseUrl(BASE_URL).build();
     }
-
-
-    RestClient client = RestClient.builder().
-        baseUrl("https://swapi.dev/api").
-        build();
 
     @Override
     public List<Vaisseau> findAll() {
-        return mapper.readValue(fetchVaisseauxFromApi().toString(), VaisseauxApiDto.class);
+        return VaisseauMapper.toVaisseaux(fetchTousLesVaisseaux());
     }
 
     @Override
     public Optional<Vaisseau> findById(int id) {
-        return VAISSEAUX.stream().filter(v -> v.id() == id).findFirst();
-    }
-    
-    private VaisseauxApiDto fetchVaisseauxFromApi(){
-        return client.get()
-                .uri("/starships")
+        VaisseauApiDto dto = client.get()
+                .uri("/starships/{id}/", id)
                 .retrieve()
-                .body(VaisseauxApiDto.class);
+                .onStatus(status -> status.value() == 404, (req, res) -> { })
+                .body(VaisseauApiDto.class);
+        if (dto == null || dto.url() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(VaisseauMapper.toVaisseau(dto));
+    }
+
+    /** SWAPI est paginé (10 par page) : on suit le lien "next" jusqu'à la dernière page. */
+    private List<VaisseauApiDto> fetchTousLesVaisseaux() {
+        List<VaisseauApiDto> tous = new ArrayList<>();
+        VaisseauxApiDto page = client.get().uri("/starships/").retrieve().body(VaisseauxApiDto.class);
+        while (page != null) {
+            tous.addAll(page.results());
+            if (page.next() == null) {
+                break;
+            }
+            page = client.get().uri(page.next()).retrieve().body(VaisseauxApiDto.class);
+        }
+        return tous;
     }
 }

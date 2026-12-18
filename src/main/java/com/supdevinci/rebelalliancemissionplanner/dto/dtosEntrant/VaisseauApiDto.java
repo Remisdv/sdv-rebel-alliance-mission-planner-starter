@@ -1,4 +1,4 @@
 package com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant;
 
-public class VaisseauApiDto {
+public record VaisseauApiDto(String name, String crew, String passengers, String url) {
 }
