@@ -1,19 +1,24 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDetailDto;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionRequeteDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -28,27 +33,31 @@ public class MissionController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<MissionDto> listMissions() {
-        return missionService.getMissions();
+    public List<MissionDetailDto> listMissions() {
+        return missionService.getMissionsDetail();
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public MissionDto getMission(@PathVariable int id) {
-        return missionService.getMission(id)
-                .orElseThrow(() -> new ElementIntrouvableException("mission", id));
+    public MissionDetailDto getMission(@PathVariable int id) {
+        return trouver(id);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public MissionDto postMission(@RequestBody MissionDto missionDto) {
-        return missionService.createMissionService(missionDto);
+    public ResponseEntity<MissionDetailDto> postMission(@RequestBody MissionRequeteDto requete) {
+        MissionDto creee = missionService.createMissionService(requete.toMissionDto(0));
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(creee.id())
+                .toUri();
+        return ResponseEntity.created(location).body(trouver(creee.id()));
     }
 
-    @PatchMapping("/{id}")
+    @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public MissionDto patchMission(@PathVariable int id, @RequestBody MissionDto missionDto) {
-        return missionService.updateMissionService(id, missionDto);
+    public MissionDetailDto putMission(@PathVariable int id, @RequestBody MissionRequeteDto requete) {
+        missionService.updateMissionService(id, requete.toMissionDto(id));
+        return trouver(id);
     }
 
     @DeleteMapping("/{id}")
@@ -57,9 +66,15 @@ public class MissionController {
         missionService.deleteMissionService(id);
     }
 
-    @PatchMapping("/{id}/statut")
+    // R5 : terminer est une action, le client ne modifie pas le statut lui-même.
+    @PostMapping("/{id}/terminer")
     @ResponseStatus(HttpStatus.OK)
-    public void patchStatutMission(@PathVariable int id) {
-        missionService.toggleMission(id);
+    public MissionDetailDto terminerMission(@PathVariable int id) {
+        return missionService.terminerMission(id);
+    }
+
+    private MissionDetailDto trouver(int id) {
+        return missionService.getMissionDetail(id)
+                .orElseThrow(() -> new ElementIntrouvableException("mission", id));
     }
 }

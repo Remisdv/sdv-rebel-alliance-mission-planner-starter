@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
@@ -46,6 +47,15 @@ class ScenarioMissionTest {
         // L'état-major retrouve et liste les missions : seules les deux valides existent.
         assertThat(etatMajor.getMission(evacuation.id())).contains(evacuation);
         assertThat(etatMajor.getMissions()).containsExactly(evacuation, retour);
+
+        // R5 : l'évacuation est terminée, le Falcon est libéré et Lando peut partir pour Bespin.
+        etatMajor.terminerMission(evacuation.id());
+        MissionDto bespin = creer(etatMajor, "Bespin", 1, 10, List.of(25));
+
+        // Terminer deux fois la même mission est refusé.
+        assertThatThrownBy(() -> etatMajor.terminerMission(evacuation.id()))
+                .isInstanceOf(MissionDejaTermineeException.class);
+        assertThat(etatMajor.getMissions()).containsExactly(evacuation, retour, bespin);
     }
 
     private static MissionDto creer(MissionService etatMajor, String nom, int idPlanete, int idVaisseau, List<Integer> equipage) {

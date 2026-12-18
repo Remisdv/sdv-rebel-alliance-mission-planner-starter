@@ -1,13 +1,16 @@
 package com.supdevinci.rebelalliancemissionplanner.service;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.MissionDetailDto;
 import com.supdevinci.rebelalliancemissionplanner.dto.MissionDto;
+import com.supdevinci.rebelalliancemissionplanner.dto.PersonnageDto;
+import com.supdevinci.rebelalliancemissionplanner.dto.PlaneteDto;
+import com.supdevinci.rebelalliancemissionplanner.dto.VaisseauDto;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsPlanifieesException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauSansPiloteException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
@@ -20,6 +23,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class MissionServiceImpl implements MissionService {
+    // R6 : l'alliance n'a les ressources que pour 4 missions en cours à la fois.
+    public static final int LIMITE_MISSIONS_EN_COURS = 4;
+
     private final MissionRepository missionRepository;
     private final VaisseauRepository vaisseauRepository;
     private final PlaneteRepository planeteRepository;
@@ -44,6 +50,18 @@ public class MissionServiceImpl implements MissionService {
     @Override
     public Optional<MissionDto> getMission(int id) {
         return missionRepository.getMissionById(id).map(MissionDto::from);
+    }
+
+    @Override
+    public List<MissionDetailDto> getMissionsDetail() {
+        return missionRepository.getMissions().stream()
+                .map(this::detailler)
+                .toList();
+    }
+
+    @Override
+    public Optional<MissionDetailDto> getMissionDetail(int id) {
+        return missionRepository.getMissionById(id).map(this::detailler);
     }
 
     @Override
@@ -74,9 +92,13 @@ public class MissionServiceImpl implements MissionService {
     }
 
     @Override
-    public void toggleMission(int id) {
-        missionRepository.toggleMissionStatut(id);
-        LOG.info("Statut de la mission modifié avec succès : {}", id);
+    public MissionDetailDto terminerMission(int id) {
+        Mission mission = missionRepository.getMissionById(id)
+                .orElseThrow(() -> new ElementIntrouvableException("mission", id));
+        mission.terminer();
+        missionRepository.updateMission(mission);
+        LOG.info("Mission terminée, vaisseau {} libéré : {}", mission.getIdVaisseau(), id);
+        return detailler(mission);
     }
 
     private void verifierRegles(Mission mission) {
@@ -89,21 +111,24 @@ public class MissionServiceImpl implements MissionService {
                     .orElseThrow(() -> new ElementIntrouvableException("personnage", idPersonnage));
         }
 
-        // pas plus de 4 missions avec l'enum StatutMission.PLANIFIEE peut être
-        // planifiées en même temps pour toutes les planettes
+        // R6 : pas plus de LIMITE_MISSIONS_EN_COURS missions non terminées, toutes planètes confondues
         if (missionRepository.getMissions().stream()
-                .filter(m -> m.getStatut() != StatutMission.TERMINEE)
+                .filter(Mission::estEnCours)
                 .filter(m -> m.getId() != mission.getId())
-                .count() >= 4) {
-            throw new TropDeMissionsPlanifieesException("On ne peut pas planifier plus de 4 missions en même temps");
+                .count() >= LIMITE_MISSIONS_EN_COURS) {
+            throw new TropDeMissionsPlanifieesException(LIMITE_MISSIONS_EN_COURS);
         }
 
         if (mission.getEquipage().size() > vaisseau.capacitePassagers() + 1) {
             throw new EquipageTropNombreuxException(vaisseau, mission.getEquipage().size());
         }
 
-        Optional<Mission> autreMission = missionRepository.getMissionByIdVaisseau(vaisseau.id())
-                .filter(enCours -> enCours.getId() != mission.getId());
+        // R3 (avec R5) : seules les missions non terminées engagent le vaisseau
+        Optional<Mission> autreMission = missionRepository.getMissions().stream()
+                .filter(Mission::estEnCours)
+                .filter(enCours -> enCours.getIdVaisseau() == vaisseau.id())
+                .filter(enCours -> enCours.getId() != mission.getId())
+                .findFirst();
         if (autreMission.isPresent()) {
             throw new VaisseauDejaEngageException(vaisseau, autreMission.get());
         }
@@ -111,5 +136,20 @@ public class MissionServiceImpl implements MissionService {
         if (!vaisseau.pilotes().isEmpty() && vaisseau.pilotes().stream().noneMatch(mission.getEquipage()::contains)) {
             throw new VaisseauSansPiloteException(vaisseau);
         }
+    }
+
+    private MissionDetailDto detailler(Mission mission) {
+        PlaneteDto planete = planeteRepository.findById(mission.getIdPlanete())
+                .map(PlaneteDto::from)
+                .orElseThrow(() -> new ElementIntrouvableException("planète", mission.getIdPlanete()));
+        VaisseauDto vaisseau = vaisseauRepository.findById(mission.getIdVaisseau())
+                .map(VaisseauDto::from)
+                .orElseThrow(() -> new ElementIntrouvableException("vaisseau", mission.getIdVaisseau()));
+        List<PersonnageDto> equipage = mission.getEquipage().stream()
+                .map(idPersonnage -> personnageRepository.findById(idPersonnage)
+                        .map(PersonnageDto::from)
+                        .orElseThrow(() -> new ElementIntrouvableException("personnage", idPersonnage)))
+                .toList();
+        return new MissionDetailDto(mission.getId(), mission.getNom(), mission.getStatut().name(), planete, vaisseau, equipage);
     }
 }

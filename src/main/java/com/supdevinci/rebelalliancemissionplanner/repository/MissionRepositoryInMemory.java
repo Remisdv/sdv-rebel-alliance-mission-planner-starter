@@ -2,7 +2,6 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -20,11 +19,6 @@ public class MissionRepositoryInMemory implements MissionRepository {
     @Override
     public Optional<Mission> getMissionById(int id){
         return missions.stream().filter(mission -> mission.getId() == id).findFirst();
-    }
-
-    @Override
-    public Optional<Mission> getMissionByIdVaisseau(int id){
-        return missions.stream().filter(mission -> mission.getIdVaisseau() == id).findFirst();
     }
 
     @Override
@@ -48,17 +42,5 @@ public class MissionRepositoryInMemory implements MissionRepository {
             throw new ElementIntrouvableException("mission", id);
         }
         missions.removeIf(mission -> mission.getId() == id);
-    }
-
-    @Override
-    public void toggleMissionStatut(int id){
-        if (getMissionById(id).isEmpty()){
-            throw new ElementIntrouvableException("mission", id);
-        }
-        if (getMissionById(id).get().getStatut() == StatutMission.PLANIFIEE){
-            getMissionById(id).get().setStatut(StatutMission.TERMINEE);
-        } else {
-            getMissionById(id).get().setStatut(StatutMission.PLANIFIEE);
-        }
     }
 }

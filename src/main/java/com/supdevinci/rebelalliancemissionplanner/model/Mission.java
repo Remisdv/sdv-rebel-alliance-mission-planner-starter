@@ -1,5 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.model;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -29,5 +30,18 @@ public class Mission {
             throw new IllegalArgumentException("L'équipage de la mission « " + nom + " » ne peut pas être vide");
         }
         this.equipage = List.copyOf(equipage);
+    }
+
+    // R5 : une mission planifiée peut être terminée, une seule fois.
+    public void terminer() {
+        if (statut == StatutMission.TERMINEE) {
+            throw new MissionDejaTermineeException(this);
+        }
+        statut = StatutMission.TERMINEE;
+    }
+
+    // Une mission non terminée engage son vaisseau (R3) et compte dans la limite (R6).
+    public boolean estEnCours() {
+        return statut != StatutMission.TERMINEE;
     }
 }

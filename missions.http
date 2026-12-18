@@ -1,0 +1,56 @@
+### Scénario R5 : catalogue, création, terminaison, réengagement du vaisseau
+@base = http://localhost:8080
+
+### Catalogue
+GET {{base}}/vaisseaux
+
+###
+GET {{base}}/planetes
+
+###
+GET {{base}}/personnages
+
+### Créer une mission (201 + Location)
+POST {{base}}/missions
+Content-Type: application/json
+
+{"nom": "Évacuation de Yavin", "idPlanete": 3, "idVaisseau": 10, "equipage": [14, 13, 5]}
+
+### Consulter la mission (noms de la planète, du vaisseau, de l'équipage)
+GET {{base}}/missions/1
+
+### Le Falcon est déjà engagé : 409 (R3)
+POST {{base}}/missions
+Content-Type: application/json
+
+{"nom": "Bespin", "idPlanete": 1, "idVaisseau": 10, "equipage": [25]}
+
+### Terminer la mission : 200
+POST {{base}}/missions/1/terminer
+
+### Terminer une seconde fois : 409 (R5)
+POST {{base}}/missions/1/terminer
+
+### Le Falcon est libéré : 201
+POST {{base}}/missions
+Content-Type: application/json
+
+{"nom": "Bespin", "idPlanete": 1, "idVaisseau": 10, "equipage": [25]}
+
+### Équipage trop nombreux : 422 (R2)
+POST {{base}}/missions
+Content-Type: application/json
+
+{"nom": "Patrouille", "idPlanete": 1, "idVaisseau": 12, "equipage": [18, 9]}
+
+### Mission inconnue : 404
+GET {{base}}/missions/42
+
+### Corps illisible : 400
+POST {{base}}/missions
+Content-Type: application/json
+
+{"nom": "Bespin"
+
+### Lister les missions
+GET {{base}}/missions
