@@ -1,23 +1,44 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import java.util.List;
+import java.util.Optional;
 
+import com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant.VaisseauxApiDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
+@Repository
+@Primary
 public class VaisseauRepositoryInAPI {
-    private static final List<Vaisseau> VAISSEAUX = List.of(
-            new Vaisseau(10, "Millennium Falcon", 6, List.of(13, 14, 25, 31)),
-            new Vaisseau(12, "X-wing", 0, List.of(1, 9, 18, 19)),
-            new Vaisseau(17, "Rebel transport", 90, List.of()),
-            new Vaisseau(9, "Death Star", 843342, List.of()));
+    private static final List<Vaisseau> VAISSEAUX = fetchVaisseauxFromApi();
+    private final JsonMapper mapper;
+
+    public VaisseauRepositoryInAPI (JsonMapper mapper) {
+        this.mapper = mapper;
+    }
+
+
+    RestClient client = RestClient.builder().
+        baseUrl("https://swapi.dev/api").
+        build();
 
     @Override
     public List<Vaisseau> findAll() {
-        return VAISSEAUX;
+        return mapper.readValue(fetchVaisseauxFromApi().toString(), VaisseauxApiDto.class);
     }
 
     @Override
     public Optional<Vaisseau> findById(int id) {
         return VAISSEAUX.stream().filter(v -> v.id() == id).findFirst();
+    }
+    
+    private VaisseauxApiDto fetchVaisseauxFromApi(){
+        return client.get()
+                .uri("/starships")
+                .retrieve()
+                .body(VaisseauxApiDto.class);
     }
 }
