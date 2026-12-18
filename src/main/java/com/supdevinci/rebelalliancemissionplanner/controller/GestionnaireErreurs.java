@@ -1,12 +1,6 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
-import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
-import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
-import com.supdevinci.rebelalliancemissionplanner.exception.MissionPlannerException;
-import com.supdevinci.rebelalliancemissionplanner.exception.TropDeMissionsPlanifieesException;
-import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
-import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauSansPiloteException;
+import com.supdevinci.rebelalliancemissionplanner.exception.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -53,6 +47,11 @@ public class GestionnaireErreurs {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail requeteInvalide(IllegalArgumentException e) {
         return probleme(HttpStatus.BAD_REQUEST, "Requête invalide", e);
+    }
+
+    @ExceptionHandler(CatalogueIndisponibleException.class)
+    public ProblemDetail urlApiMauvais(MissionPlannerException e) {
+        return probleme(HttpStatus.SERVICE_UNAVAILABLE, "Catalogue indisponible", e);
     }
 
     private ProblemDetail probleme(HttpStatus statut, String titre, RuntimeException e) {
