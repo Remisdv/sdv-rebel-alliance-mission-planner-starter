@@ -1,0 +1,23 @@
+package com.supdevinci.rebelalliancemissionplanner.repository;
+
+import java.util.List;
+
+import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+
+public class VaisseauRepositoryInAPI {
+    private static final List<Vaisseau> VAISSEAUX = List.of(
+            new Vaisseau(10, "Millennium Falcon", 6, List.of(13, 14, 25, 31)),
+            new Vaisseau(12, "X-wing", 0, List.of(1, 9, 18, 19)),
+            new Vaisseau(17, "Rebel transport", 90, List.of()),
+            new Vaisseau(9, "Death Star", 843342, List.of()));
+
+    @Override
+    public List<Vaisseau> findAll() {
+        return VAISSEAUX;
+    }
+
+    @Override
+    public Optional<Vaisseau> findById(int id) {
+        return VAISSEAUX.stream().filter(v -> v.id() == id).findFirst();
+    }
+}
