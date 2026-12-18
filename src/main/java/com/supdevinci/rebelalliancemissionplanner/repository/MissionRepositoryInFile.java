@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-// Actif quand application.yml contient missions.stockage: fichier
 @Repository
 @ConditionalOnProperty(name = "missions.stockage", havingValue = "fichier")
 public class MissionRepositoryInFile implements MissionRepository {
@@ -30,7 +29,6 @@ public class MissionRepositoryInFile implements MissionRepository {
 
     @Override
     public List<Mission> getMissions() {
-        // Fichier absent (premier lancement) : liste vide, le fichier sera créé à la première écriture.
         if (!Files.exists(chemin)) {
             return new ArrayList<>();
         }
@@ -74,7 +72,6 @@ public class MissionRepositoryInFile implements MissionRepository {
         ecrire(missions);
     }
 
-    // Crée le dossier s'il n'existe pas, puis écrit toute la liste.
     private void ecrire(List<Mission> missions) {
         try {
             Files.createDirectories(chemin.getParent());

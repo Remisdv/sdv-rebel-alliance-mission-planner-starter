@@ -2,14 +2,12 @@ spring:
   application:
     name: rebel-alliance-mission-planner-starter
   mvc:
-    # Les erreurs gérées par Spring (JSON illisible...) suivent aussi le format ProblemDetail
     problemdetails:
       enabled: true
 
 server:
   port: 8080
 
-# Stockage des missions : "memoire" (perdues au redémarrage) ou "fichier" (JSON sur disque)
 missions:
   stockage: fichier
   fichier: data/missions.json
