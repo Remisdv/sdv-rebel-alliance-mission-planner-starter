@@ -1,2 +1,4 @@
 vaisseaux:
   source: memoire
+missions:
+  stockage: memoire
