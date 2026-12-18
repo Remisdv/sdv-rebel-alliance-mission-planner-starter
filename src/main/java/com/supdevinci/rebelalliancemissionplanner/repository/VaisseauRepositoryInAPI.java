@@ -31,15 +31,7 @@ public class VaisseauRepositoryInAPI implements VaisseauRepository {
 
     @Override
     public Optional<Vaisseau> findById(int id) {
-        VaisseauApiDto dto = client.get()
-                .uri("/starships/{id}/", id)
-                .retrieve()
-                .onStatus(status -> status.value() == 404, (req, res) -> { })
-                .body(VaisseauApiDto.class);
-        if (dto == null || dto.url() == null) {
-            return Optional.empty();
-        }
-        return Optional.of(VaisseauMapper.toVaisseau(dto));
+        return findAll().stream().filter(v -> v.id() == id).findFirst();
     }
 
     /** SWAPI est paginé (10 par page) : on suit le lien "next" jusqu'à la dernière page. */

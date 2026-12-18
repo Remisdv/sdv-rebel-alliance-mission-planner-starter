@@ -1,6 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.mapper;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant.VaisseauApiDto;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
@@ -10,19 +11,17 @@ public final class VaisseauMapper {
     private VaisseauMapper() {
     }
 
-    public static Vaisseau toVaisseau(VaisseauApiDto dto) {
-        int id = extraireId(dto.url());
+    /** L'id est le nôtre, il ne reprend pas celui de SWAPI. */
+    public static Vaisseau toVaisseau(VaisseauApiDto dto, int id) {
         int capacite = parserNombre(dto.crew()) + parserNombre(dto.passengers());
         return new Vaisseau(id, dto.name(), capacite, List.of());
     }
 
+    /** Numérote les vaisseaux 1, 2, 3... dans l'ordre renvoyé par SWAPI. */
     public static List<Vaisseau> toVaisseaux(List<VaisseauApiDto> dtos) {
-        return dtos.stream().map(VaisseauMapper::toVaisseau).toList();
-    }
-
-    static int extraireId(String url) {
-        String sansSlashFinal = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
-        return Integer.parseInt(sansSlashFinal.substring(sansSlashFinal.lastIndexOf('/') + 1));
+        return IntStream.range(0, dtos.size())
+                .mapToObj(i -> toVaisseau(dtos.get(i), i + 1))
+                .toList();
     }
 
     /**
