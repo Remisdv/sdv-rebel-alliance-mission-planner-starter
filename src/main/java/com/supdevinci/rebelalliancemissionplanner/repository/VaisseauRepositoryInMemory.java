@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @Repository
-@ConditionalOnProperty(name = "vaisseaux.source", havingValue = "memory")
+@ConditionalOnProperty(name = "vaisseaux.source", havingValue = "memoire")
 public class VaisseauRepositoryInMemory implements VaisseauRepository {
 
     private static final List<Vaisseau> VAISSEAUX = List.of(
