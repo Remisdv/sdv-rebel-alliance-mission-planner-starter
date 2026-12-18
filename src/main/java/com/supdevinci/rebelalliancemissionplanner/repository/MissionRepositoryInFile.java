@@ -3,10 +3,9 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.StockageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
-import org.springframework.context.annotation.Primary;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
@@ -16,23 +15,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@Primary
+// Actif quand application.yml contient missions.stockage: fichier
 @Repository
+@ConditionalOnProperty(name = "missions.stockage", havingValue = "fichier")
 public class MissionRepositoryInFile implements MissionRepository {
 
     private final JsonMapper mapper;
+    private final Path chemin;
 
-    public MissionRepositoryInFile(JsonMapper mapper) {
+    public MissionRepositoryInFile(JsonMapper mapper, @Value("${missions.fichier}") String fichier) {
         this.mapper = mapper;
+        this.chemin = Path.of(fichier).toAbsolutePath();
     }
-
-    Path chemin = Path.of("data/missions.json");
-    Path absolu = chemin.toAbsolutePath();
-    Path dossier = absolu.getParent();
 
     @Override
     public List<Mission> getMissions() {
-        initialiserFichier();
+        // Fichier absent (premier lancement) : liste vide, le fichier sera créé à la première écriture.
+        if (!Files.exists(chemin)) {
+            return new ArrayList<>();
+        }
         JsonMissions jsonMissions = mapper.readValue(chemin, JsonMissions.class);
         return new ArrayList<>(jsonMissions.missions());
     }
@@ -45,10 +46,12 @@ public class MissionRepositoryInFile implements MissionRepository {
     @Override
     public Mission createMission(Mission mission) {
         List<Mission> missions = getMissions();
-        missions.add(mission);
-        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(missions));
-        return getMissionById(mission.getId())
-                .orElseThrow(() -> new ElementIntrouvableException("mission", mission.getId()));
+        int nouvelId = missions.stream().mapToInt(Mission::getId).max().orElse(0) + 1;
+        Mission enregistree = new Mission(nouvelId, mission.getNom(), mission.getIdPlanete(),
+                mission.getIdVaisseau(), mission.getEquipage());
+        missions.add(enregistree);
+        ecrire(missions);
+        return enregistree;
     }
 
     @Override
@@ -58,7 +61,7 @@ public class MissionRepositoryInFile implements MissionRepository {
             throw new ElementIntrouvableException("mission", missionModifiee.getId());
         }
         missions.replaceAll(m -> m.getId() == missionModifiee.getId() ? missionModifiee : m);
-        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(missions));
+        ecrire(missions);
     }
 
     @Override
@@ -68,19 +71,16 @@ public class MissionRepositoryInFile implements MissionRepository {
             throw new ElementIntrouvableException("mission", id);
         }
         missions.removeIf(mission -> mission.getId() == id);
-        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(missions));
+        ecrire(missions);
     }
 
-    // Crée le dossier et un fichier JSON valide ({"missions": []}) s'ils n'existent pas.
-    private void initialiserFichier() {
-        if (Files.exists(chemin)) {
-            return;
-        }
+    // Crée le dossier s'il n'existe pas, puis écrit toute la liste.
+    private void ecrire(List<Mission> missions) {
         try {
-            Files.createDirectories(dossier);
+            Files.createDirectories(chemin.getParent());
         } catch (IOException e) {
-            throw new StockageException("Impossible de créer le dossier " + dossier);
+            throw new StockageException("Impossible de créer le dossier " + chemin.getParent());
         }
-        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(new ArrayList<>()));
+        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(missions));
     }
 }

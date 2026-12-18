@@ -2,11 +2,14 @@ package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+// Actif quand application.yml contient missions.stockage: memoire
 @Repository
+@ConditionalOnProperty(name = "missions.stockage", havingValue = "memoire")
 public class MissionRepositoryInMemory implements MissionRepository {
     private final List<Mission> missions = new ArrayList<>();
     private int dernierId = 0;
