@@ -31,12 +31,14 @@ public class MissionRepositoryInFile implements MissionRepository {
 
     @Override
     public List<Mission> getMissions() {
+        verifierFichierExiste();
         JsonMissions jsonMissions =  mapper.readValue(chemin, JsonMissions.class);
         return jsonMissions.missions();
     }
 
     @Override
     public Optional<Mission> getMissionById(int id) {
+        verifierFichierExiste();
         return getMissions().stream().filter(mission -> mission.getId() == id).findFirst();
     }
 
@@ -45,7 +47,7 @@ public class MissionRepositoryInFile implements MissionRepository {
         verifieDossierExiste();
         List<Mission> missions = getMissions();
         missions.add(mission);
-        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), mission);
+        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), missions);
         return getMissionById(mission.getId()).orElseThrow(() -> new ElementIntrouvableException("mission", mission.getId()));
     }
 
@@ -73,6 +75,15 @@ public class MissionRepositoryInFile implements MissionRepository {
             try {Files.createDirectories(chemin.toAbsolutePath().getParent());}
             catch (IOException e) {
                 throw new StockageException("Impossible de créer le dossier " + dossier);
+            }
+        }
+    }
+
+    private void verifierFichierExiste () {
+        if (!Files.exists(chemin)) {
+            try {Files.createFile(chemin);}
+            catch (IOException e) {
+                throw new StockageException("Impossible de créer le fichier " + chemin);
             }
         }
     }
