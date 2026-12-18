@@ -11,3 +11,5 @@ server:
 missions:
   stockage: fichier
   fichier: data/missions.json
+
+swappi-url: https://swapi.dev/api

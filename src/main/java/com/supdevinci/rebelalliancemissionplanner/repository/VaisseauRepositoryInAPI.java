@@ -11,17 +11,16 @@ import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.client.RestClient;
+import org.springframework.beans.factory.annotation.Value;
 
 @Repository
 @Primary
 public class VaisseauRepositoryInAPI implements VaisseauRepository {
 
-    private static final String BASE_URL = "https://swapi.dev/api";
-
     private final RestClient client;
 
-    public VaisseauRepositoryInAPI(RestClient.Builder builder) {
-        this.client = builder.baseUrl(BASE_URL).build();
+    public VaisseauRepositoryInAPI(RestClient.Builder builder, @Value("${swappi-url}") String baseUrl) {
+        this.client = builder.baseUrl(baseUrl).build();
     }
 
     @Override
@@ -34,7 +33,6 @@ public class VaisseauRepositoryInAPI implements VaisseauRepository {
         return findAll().stream().filter(v -> v.id() == id).findFirst();
     }
 
-    /** SWAPI est paginé (10 par page) : on suit le lien "next" jusqu'à la dernière page. */
     private List<VaisseauApiDto> fetchTousLesVaisseaux() {
         List<VaisseauApiDto> tous = new ArrayList<>();
         VaisseauxApiDto page = client.get().uri("/starships/").retrieve().body(VaisseauxApiDto.class);
