@@ -12,6 +12,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,26 +26,24 @@ public class MissionRepositoryInFile implements MissionRepository {
         this.mapper = mapper;
     }
 
-    Path chemin = Path.of("../data/missions.json");
+    Path chemin = Path.of("data/missions.json");
     Path absolu = chemin.toAbsolutePath();
     Path dossier = absolu.getParent();
 
     @Override
     public List<Mission> getMissions() {
-        verifierFichierExiste();
-        JsonMissions jsonMissions =  mapper.readValue(chemin, JsonMissions.class);
-        return jsonMissions.missions();
+        initialiserFichier();
+        JsonMissions jsonMissions = mapper.readValue(chemin, JsonMissions.class);
+        return new ArrayList<>(jsonMissions.missions());
     }
 
     @Override
     public Optional<Mission> getMissionById(int id) {
-        verifierFichierExiste();
         return getMissions().stream().filter(mission -> mission.getId() == id).findFirst();
     }
 
     @Override
     public Mission createMission(Mission mission) {
-        verifieDossierExiste();
         List<Mission> missions = getMissions();
         missions.add(mission);
         mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(missions));
@@ -72,22 +71,16 @@ public class MissionRepositoryInFile implements MissionRepository {
         mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(missions));
     }
 
-    private void verifieDossierExiste() {
-        if (!Files.exists(dossier)) {
-            try {
-                Files.createDirectories(chemin.toAbsolutePath().getParent());
-            } catch (IOException e) {
-                throw new StockageException("Impossible de créer le dossier " + dossier);
-            }
+    // Crée le dossier et un fichier JSON valide ({"missions": []}) s'ils n'existent pas.
+    private void initialiserFichier() {
+        if (Files.exists(chemin)) {
+            return;
         }
-    }
-
-    private void verifierFichierExiste () {
-        if (!Files.exists(chemin)) {
-            try {Files.createFile(chemin);}
-            catch (IOException e) {
-                throw new StockageException("Impossible de créer le fichier " + chemin);
-            }
+        try {
+            Files.createDirectories(dossier);
+        } catch (IOException e) {
+            throw new StockageException("Impossible de créer le dossier " + dossier);
         }
+        mapper.writerWithDefaultPrettyPrinter().writeValue(chemin.toFile(), new JsonMissions(new ArrayList<>()));
     }
 }
