@@ -17,7 +17,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Teste le contrôleur seul : le service est remplacé par un mock Mockito.
 @WebMvcTest(VaisseauController.class)
 class VaisseauControllerMockitoTest {
 

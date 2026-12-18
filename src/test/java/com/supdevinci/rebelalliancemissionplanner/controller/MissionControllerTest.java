@@ -17,8 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Tests HTTP des missions. Les missions sont gardées en mémoire dans un bean partagé par tous les
-// @SpringBootTest : chaque test repart d'un contexte neuf (@DirtiesContext) pour ne dépendre d'aucun autre.
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -29,34 +27,28 @@ class MissionControllerTest {
 
     @Test
     void scenarioCatalogueCreationTerminaisonReengagement() throws Exception {
-        // L'état-major consulte le catalogue.
         mockMvc.perform(get("/vaisseaux")).andExpect(status().isOk());
         mockMvc.perform(get("/planetes")).andExpect(status().isOk());
         mockMvc.perform(get("/personnages")).andExpect(status().isOk());
 
-        // Han, Chewie et Leia partent pour Yavin IV à bord du Falcon : 201 + Location.
         mockMvc.perform(creer("Évacuation de Yavin", 3, 10, "14, 13, 5"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/missions/1")))
                 .andExpect(jsonPath("$.statut").value("PLANIFIEE"));
 
-        // La mission se consulte avec les noms.
         mockMvc.perform(get("/missions/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.planete.nom").value("Yavin IV"))
                 .andExpect(jsonPath("$.vaisseau.nom").value("Millennium Falcon"))
                 .andExpect(jsonPath("$.equipage[0].nom").value("Han Solo"));
 
-        // Lando réclame le Falcon, déjà engagé : 409 (R3).
         mockMvc.perform(creer("Bespin", 1, 10, "25"))
                 .andExpect(status().isConflict());
 
-        // L'évacuation est terminée.
         mockMvc.perform(post("/missions/1/terminer"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("TERMINEE"));
 
-        // Le Falcon est libéré : Lando peut partir.
         mockMvc.perform(creer("Bespin", 1, 10, "25"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/missions/2")));

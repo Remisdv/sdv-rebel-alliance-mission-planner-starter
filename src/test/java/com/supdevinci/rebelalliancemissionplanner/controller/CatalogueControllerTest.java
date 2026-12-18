@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Tests HTTP des endpoints du catalogue (vaisseaux, planètes, personnages).
 @SpringBootTest
 @AutoConfigureMockMvc
 class CatalogueControllerTest {
@@ -18,7 +17,6 @@ class CatalogueControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // Vaisseaux
 
     @Test
     void getVaisseauxRenvoieLeCatalogue() throws Exception {
