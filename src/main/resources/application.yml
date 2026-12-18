@@ -12,4 +12,9 @@ missions:
   stockage: fichier
   fichier: data/missions.json
 
-swappi-url: https://swapi.dev/api
+vaisseaux:
+  source: api
+
+api:
+  swappi-url: https://swapi.dev/api
+

@@ -8,18 +8,18 @@ import com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant.VaisseauApiDto
 import com.supdevinci.rebelalliancemissionplanner.dto.dtosEntrant.VaisseauxApiDto;
 import com.supdevinci.rebelalliancemissionplanner.mapper.VaisseauMapper;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
-import org.springframework.context.annotation.Primary;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 
 @Repository
-@Primary
+@ConditionalOnProperty(name = "vaisseaux.source", havingValue = "api")
 public class VaisseauRepositoryInAPI implements VaisseauRepository {
 
     private final RestClient client;
 
-    public VaisseauRepositoryInAPI(RestClient.Builder builder, @Value("${swappi-url}") String baseUrl) {
+    public VaisseauRepositoryInAPI(RestClient.Builder builder, @Value("${api.swappi-url}") String baseUrl) {
         this.client = builder.baseUrl(baseUrl).build();
     }
 
